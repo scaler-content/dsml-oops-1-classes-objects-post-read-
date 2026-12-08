@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OOPs 1 · Classes and Objects</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:       #f5f0eb;
+    --surface:  #ffffff;
+    --surface2: #fdf6f0;
+    --surface3: #faeee4;
+    --border:   #e8d5c4;
+    --border2:  #d4b89e;
+    --text:     #1f1008;
+    --muted:    #7a5a46;
+    --rust:     #9b3d14;
+    --rust2:    #c4511c;
+    --rust-lt:  #f0e4da;
+    --amber:    #c4511c;
+    --amber2:   #e8814a;
+    --coral:    #dc2626;
+    --green:    #15803d;
+    --teal:     #0e7490;
+    --blue:     #1d4ed8;
+    --purple:   #7c3aed;
+    --slate:    #57534e;
+    --radius:   12px;
+    --mono: 'Roboto Mono', 'Fira Code', monospace;
+    --sans: 'Outfit', system-ui, sans-serif;
+    --cyan:        #9b3d14;
+    --surface-code:#fdf6f0;
+    --green2:      #15803d;
+    --gold:        #c4511c;
+    --gold2:       #e8814a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 15px; line-height: 1.75;
+    max-width: 880px; margin: 0 auto; padding: 24px 20px 60px;
+  }
+
+  #progressBar {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--rust), var(--amber2), var(--rust2));
+    z-index: 1000; transition: width .1s linear;
+    box-shadow: 0 0 10px rgba(155,61,20,.2);
+  }
+
+  .hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #8b3a1a 0%, #a04020 50%, #7a3010 100%);
+    border: 1px solid var(--border2); border-radius: 18px;
+    padding: 40px 36px 32px; margin-bottom: 32px;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(220,100,30,.12) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: rgba(255,235,210,.95);
+    background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35);
+    border-radius: 20px; padding: 4px 12px; margin-bottom: 14px;
+  }
+  .hero h1 { font-size: 30px; font-weight: 800; line-height: 1.2; margin-bottom: 10px; color: #fff; }
+  .hero h1 span {
+    background: linear-gradient(135deg, #fff, rgba(255,220,180,.9));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero-sub { color: rgba(255,235,210,.85); font-size: 14.5px; max-width: 620px; margin-bottom: 20px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .chip { font-size: 11.5px; font-weight: 600; padding: 4px 12px; border-radius: 20px; border: 1px solid; }
+  .chip-c { color: var(--cyan);   border-color: rgba(155,61,20,.3);  background: rgba(155,61,20,.07); }
+  .chip-a { color: var(--amber);  border-color: rgba(196,81,28,.3);  background: rgba(196,81,28,.07); }
+  .chip-b { color: var(--blue);   border-color: rgba(29,78,216,.3);  background: rgba(29,78,216,.07); }
+  .chip-g { color: var(--green);  border-color: rgba(21,128,61,.3);  background: rgba(21,128,61,.07); }
+  .chip-p { color: var(--purple); border-color: rgba(124,58,237,.3); background: rgba(124,58,237,.07);}
+  .hero .chip-c { color: rgba(255,235,210,.9); border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.12); }
+  .hero .chip-a { color: rgba(255,235,210,.9); border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.12); }
+  .hero .chip-b { color: rgba(200,220,255,.95); border-color: rgba(200,220,255,.35); background: rgba(255,255,255,.12); }
+  .hero .chip-g { color: rgba(180,255,200,.9); border-color: rgba(180,255,200,.35);  background: rgba(255,255,255,.12); }
+  .hero .chip-p { color: rgba(220,200,255,.95); border-color: rgba(220,200,255,.35); background: rgba(255,255,255,.12); }
+
+  .toc { display: flex; flex-wrap: wrap; gap: 7px; }
+  .toc a {
+    font-size: 11.5px; font-weight: 600; padding: 4px 10px;
+    border-radius: 16px; background: rgba(155,61,20,.05);
+    color: var(--cyan); text-decoration: none; border: 1px solid rgba(155,61,20,.25);
+    transition: background .15s;
+  }
+  .toc a:hover { background: rgba(155,61,20,.1); }
+
+  .section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 30px 30px 26px;
+    margin-bottom: 24px; position: relative; overflow: hidden;
+  }
+  .section::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: linear-gradient(180deg, var(--rust), var(--amber2), transparent);
+    border-radius: 3px 0 0 3px;
+  }
+  .sec-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+  .sec-num {
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    color: var(--rust); background: rgba(155,61,20,.1);
+    border: 1px solid rgba(155,61,20,.25);
+    border-radius: 6px; padding: 3px 9px; white-space: nowrap; margin-top: 3px;
+  }
+  .sec-title { font-size: 18px; font-weight: 800; line-height: 1.25; }
+  .sec-title .hl { color: var(--cyan); }
+  .sec-quote {
+    font-size: 14.5px; font-style: italic; color: var(--muted);
+    border-left: 2px solid var(--cyan); padding-left: 14px; margin-bottom: 18px;
+  }
+
+  h3 { font-size: 11px; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 1.5px; margin: 22px 0 10px; }
+  p  { color: var(--text); margin-bottom: 12px; }
+  strong { color: var(--rust); font-weight: 700; }
+  em { color: var(--cyan); font-style: normal; font-weight: 600; }
+  ul, ol { padding-left: 20px; margin-bottom: 12px; }
+  li { margin-bottom: 5px; }
+
+  pre {
+    background: #fdf6f0; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; font-family: var(--mono); font-size: 13px;
+    line-height: 1.65; overflow-x: auto; margin: 12px 0;
+  }
+  code { font-family: var(--mono); font-size: .9em; }
+  .kw  { color: #1d4ed8; }
+  .fn  { color: var(--cyan); }
+  .str { color: var(--green); }
+  .num { color: var(--amber); }
+  .cmt { color: #7a5a46; font-style: italic; }
+  .cls { color: var(--amber2); }
+
+  .out {
+    background: #f0f7f2; border: 1px solid rgba(21,128,61,.25); border-radius: 8px;
+    padding: 11px 16px; font-family: var(--mono); font-size: 12.5px;
+    color: var(--green); margin: 4px 0 14px;
+  }
+  .out-lbl { font-size: 10px; color: var(--muted); letter-spacing: 1px; margin-bottom: 4px; }
+
+  .callout { border-radius: 10px; padding: 14px 16px; margin: 14px 0; display: flex; gap: 12px; align-items: flex-start; }
+  .callout-icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+  .callout-body { flex: 1; }
+  .callout-body b { display: block; font-size: 13px; color: var(--amber2); margin-bottom: 4px; }
+  .callout-body p { margin: 0; font-size: 13.5px; }
+  .c-cyan   { background: rgba(155,61,20,.06);  border-left: 3px solid var(--cyan); }
+  .c-amber  { background: rgba(196,81,28,.06);  border-left: 3px solid var(--amber); }
+  .c-red    { background: rgba(220,38,38,.06);  border-left: 3px solid var(--coral); }
+  .c-green  { background: rgba(21,128,61,.06);  border-left: 3px solid var(--green); }
+  .c-purple { background: rgba(124,58,237,.06); border-left: 3px solid var(--purple);}
+  .c-blue   { background: rgba(29,78,216,.06);  border-left: 3px solid var(--blue); }
+
+  .diagram {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; margin: 16px 0; text-align: center;
+  }
+  .diagram figcaption { font-size: 12px; color: var(--muted); margin-top: 12px; font-style: italic; }
+
+  .demo {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 22px; margin: 16px 0;
+  }
+  .demo-hd {
+    font-size: 11.5px; font-weight: 700; color: var(--cyan);
+    text-transform: uppercase; letter-spacing: 1.2px;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 7px;
+  }
+  .demo-hd::before { content: '⚡'; font-size: 14px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 15px; border-radius: 8px; font-family: var(--sans);
+    font-size: 13px; font-weight: 700; cursor: pointer; border: none;
+    transition: opacity .15s, transform .1s;
+  }
+  .btn:hover { opacity: .85; transform: translateY(-1px); }
+  .btn-c  { background: var(--rust);   color: #fff; }
+  .btn-a  { background: var(--amber);  color: #fff; }
+  .btn-b  { background: var(--blue);   color: #fff; }
+  .btn-g  { background: var(--green);  color: #fff; }
+  .btn-p  { background: var(--purple); color: #fff; }
+  .btn-sm { padding: 5px 11px; font-size: 12px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+  .demo-out {
+    background: #fdf6f0; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 15px; font-family: var(--mono); font-size: 12.5px;
+    min-height: 40px; color: var(--cyan); white-space: pre-wrap; margin-top: 10px;
+  }
+
+  .tbl { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  .tbl th {
+    background: var(--surface3); padding: 10px 14px; text-align: left;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .8px; color: var(--muted); border-bottom: 2px solid var(--border2);
+  }
+  .tbl td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl tr:hover td { background: rgba(155,61,20,.04); }
+  .tbl code { font-family: var(--mono); font-size: 12px; color: var(--cyan); }
+
+  .story {
+    background: linear-gradient(135deg, var(--surface2), var(--surface3));
+    border: 1px solid rgba(155,61,20,.25); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px;
+  }
+  .story-label { font-size: 11px; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 14px 0; }
+  .steps li {
+    counter-increment: step; display: flex; gap: 14px; align-items: flex-start;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before {
+    content: counter(step); flex-shrink: 0; width: 26px; height: 26px;
+    background: var(--rust); color: #fff; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; margin-top: 2px;
+  }
+  .step-body { flex: 1; }
+  .step-body b { display: block; font-size: 14px; color: var(--rust); margin-bottom: 3px; }
+  .step-body p { margin: 0; font-size: 13.5px; }
+
+  .s-row { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .s-row:last-child { border-bottom: none; }
+  .s-q { flex: 0 0 230px; font-size: 13px; color: var(--muted); }
+  .s-code { flex: 1; font-family: var(--mono); font-size: 12px; color: var(--rust); background: var(--surface2); border-radius: 5px; padding: 4px 9px; }
+
+  .q-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; }
+  .q-text { font-weight: 700; margin-bottom: 12px; font-size: 14.5px; }
+  .q-opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 7px; cursor: pointer;
+    margin-bottom: 6px; border: 1px solid transparent;
+    transition: all .15s; font-size: 13.5px;
+  }
+  .q-opt:hover { background: rgba(155,61,20,.06); border-color: rgba(155,61,20,.25); }
+  .q-opt input { accent-color: var(--cyan); }
+  .q-opt.correct { background: rgba(21,128,61,.1);  border-color: var(--green); }
+  .q-opt.wrong   { background: rgba(220,38,38,.08); border-color: var(--coral); }
+  .q-fb { font-size: 13px; padding: 10px 12px; border-radius: 7px; margin-top: 10px; display: none; }
+  .q-fb.show { display: block; }
+  .q-fb.ok  { background: rgba(21,128,61,.1);  color: var(--green); }
+  .q-fb.err { background: rgba(220,38,38,.08); color: var(--coral); }
+
+
+  .out { white-space: pre-wrap; }
+  .hero .toc a { color: rgba(255,235,210,.95); background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.3); }
+  .hero .toc a:hover { background: rgba(255,255,255,.2); }
+  .hero code { color: #fff; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .card h4 { font-size: 13px; color: var(--rust); margin-bottom: 6px; }
+  .card p { font-size: 13.5px; margin: 0; }
+  .demo input[type=text], .demo select { font-family: var(--mono); font-size: 13px; padding: 7px 10px;
+    border: 1px solid var(--border2); border-radius: 7px; background: #fff; color: var(--text); }
+  .demo input[type=range] { accent-color: var(--rust); width: 100%; }
+  mark { background: rgba(196,81,28,.22); color: var(--text); border-radius: 3px; padding: 0 1px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } .s-row { flex-direction: column; } .s-q { flex: none; } }
+</style>
+</head>
+<body>
+<div id="progressBar"></div>
+
+<div class="hero">
+  <div class="hero-eyebrow">🧱 Object-Oriented Programming · Lecture 1</div>
+  <h1>Classes <span>&amp; Objects</span></h1>
+  <p class="hero-sub">Last session we lived in DataFrames. Today we looked under the hood: every DataFrame, Series and model you use is an object built from a class. Then we built our own: the ScalerX <code>Student</code>.</p>
+  <div class="chip-row"><span class="chip chip-c">Class vs Object</span><span class="chip chip-a">__init__ &amp; self</span><span class="chip chip-g">Instance Methods</span><span class="chip chip-b">Class vs Instance Variables</span><span class="chip chip-p">Everything is an Object</span></div>
+  <div class="toc"><a href="#s1">01 Why OOP</a><a href="#s2">02 Creating a Class</a><a href="#s3">03 __init__ &amp; self</a><a href="#s4">04 Instance Methods</a><a href="#s5">05 Class vs Instance Variables</a><a href="#s6">06 Instantiation</a><a href="#s7">07 Everything is an Object</a><a href="#quiz">08 Quiz</a></div>
+</div>
+
+<div class="story">
+  <div class="story-label">🔦 The ScalerX Brief</div>
+  <p>You are the first data team at <strong>ScalerX</strong>, a new ed-tech company. Leadership wants a student system: track every learner's batch and PSP score, print report cards, and decide who gets a certificate.</p>
+  <p>On day one you reach for what you know: <code>student1_name</code>, <code>student1_batch</code>, <code>student1_psp</code>, then the same three again for student 2, and again for <strong>4,000 learners</strong>. Adding an email to everyone means 4,000 new variables. Nothing stops <code>student2_psp = "banana"</code>.</p>
+  <p>A student isn't three loose variables. A student is <em>one thing</em> that has a name, a batch and a score, and that can produce its own report card. Object-Oriented Programming is how Python packages that.</p>
+</div>
+
+
+<div class="section" id="s1">
+  <div class="sec-header"><span class="sec-num">01</span><div><div class="sec-title">What is <span class="hl">OOP</span>?</div></div></div>
+  <p class="sec-quote">"OOP structures code around objects: self-contained units that bundle data (what the thing knows) with behaviour (what the thing can do)."</p>
+  <p>Two words carry the whole lecture:</p>
+  <div class="grid2">
+    <div class="card"><h4>📐 Class = the blueprint</h4><p>Describes what every student will <em>have</em> and be able to <em>do</em>. Written once.</p></div>
+    <div class="card"><h4>🏠 Object (instance) = a house built from it</h4><p>A real student with actual values filled in. Rahul is an object, and so is Priya. One class, many objects.</p></div>
+  </div>
+
+  <div class="diagram">
+    <svg viewBox="0 0 540 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto" font-family="sans-serif">
+      <rect x="180" y="10" width="180" height="62" rx="8" fill="#fff" stroke="#9b3d14" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="270" y="30" fill="#9b3d14" font-size="11" font-weight="700" text-anchor="middle">class Student (blueprint)</text>
+      <text x="270" y="47" fill="#7a5a46" font-size="9.5" text-anchor="middle" font-family="monospace">name · batch · psp_score</text>
+      <text x="270" y="62" fill="#7a5a46" font-size="9.5" text-anchor="middle" font-family="monospace">generate_report_card()</text>
+      <line x1="230" y1="72" x2="110" y2="104" stroke="#d4b89e" stroke-width="1.5"/>
+      <line x1="270" y1="72" x2="270" y2="104" stroke="#d4b89e" stroke-width="1.5"/>
+      <line x1="310" y1="72" x2="430" y2="104" stroke="#d4b89e" stroke-width="1.5"/>
+      <rect x="40" y="104" width="140" height="56" rx="8" fill="rgba(21,128,61,.08)" stroke="#15803d"/>
+      <text x="110" y="122" fill="#15803d" font-size="10" font-weight="700" text-anchor="middle">rahul</text>
+      <text x="110" y="138" fill="#1f1008" font-size="9" text-anchor="middle" font-family="monospace">"Rahul" · "DS-Nov"</text>
+      <text x="110" y="151" fill="#1f1008" font-size="9" text-anchor="middle" font-family="monospace">psp_score = 85</text>
+      <rect x="200" y="104" width="140" height="56" rx="8" fill="rgba(21,128,61,.08)" stroke="#15803d"/>
+      <text x="270" y="122" fill="#15803d" font-size="10" font-weight="700" text-anchor="middle">priya</text>
+      <text x="270" y="138" fill="#1f1008" font-size="9" text-anchor="middle" font-family="monospace">"Priya" · "DS-Oct"</text>
+      <text x="270" y="151" fill="#1f1008" font-size="9" text-anchor="middle" font-family="monospace">psp_score = 72</text>
+      <rect x="360" y="104" width="140" height="56" rx="8" fill="rgba(21,128,61,.05)" stroke="#15803d" stroke-dasharray="4 3"/>
+      <text x="430" y="130" fill="#15803d" font-size="10" font-weight="700" text-anchor="middle">… 3,998 more</text>
+      <text x="430" y="146" fill="#7a5a46" font-size="9" text-anchor="middle">same structure, own data</text>
+    </svg>
+    <figcaption>One blueprint, many houses. Same structure, different contents.</figcaption>
+  </div>
+
+  <div class="callout c-amber"><span class="callout-icon">📈</span><div class="callout-body"><b>You've been using this for months</b>
+    <p><code>df = pd.DataFrame(data)</code>: <code>DataFrame</code> is a class and <code>df</code> is an object built from it. <code>df.shape</code> is its data; <code>df.groupby(...)</code> is its behaviour. (Careful: <code>pd.read_csv</code> and <code>np.mean</code> are <em>functions</em>, not classes. They hand you objects.)</p></div></div>
+
+  <div class="callout c-cyan"><span class="callout-icon">❓</span><div class="callout-body"><b>FAQ: "Why not just use a dict or a DataFrame?"</b>
+    <p>Use a <strong>DataFrame</strong> when you have many rows of the same shape to filter, group and aggregate. Write a <strong>class</strong> when a thing carries its own behaviour and rules alongside its data: a config object, a custom pipeline step, a model wrapper. One Student has behaviour (its report card, its eligibility). 4,000 students in a table are a DataFrame.</p></div></div>
+
+  <div class="callout c-purple"><span class="callout-icon">🎯</span><div class="callout-body"><b>Interview: "Class vs object?"</b>
+    <p>"A class is a blueprint that defines structure and behaviour; an object is a concrete instance of that class with its own data. One class, many objects."</p></div></div>
+</div>
+
+<div class="section" id="s2">
+  <div class="sec-header"><span class="sec-num">02</span><div><div class="sec-title">Creating a <span class="hl">Class</span></div></div></div>
+  <p class="sec-quote">"Start with the smallest class that runs, so you can see it's real before adding anything."</p>
+<pre><code><span class="kw">class</span> <span class="cls">Student</span>:
+    <span class="kw">pass</span>                     <span class="cmt"># empty body for now</span>
+
+<span class="fn">print</span>(<span class="cls">Student</span>)</code></pre>
+<div class="out"><div class="out-lbl">OUTPUT</div>&lt;class '__main__.Student'&gt;</div>
+  <p>The keyword <code>class</code>, a Capitalised name (convention: <code>Student</code>, not <code>student</code>), and <code>pass</code> for an empty body. Now give the blueprint some attributes:</p>
+<pre><code><span class="kw">class</span> <span class="cls">Student</span>:
+    name = <span class="str">"Unknown"</span>
+    batch = <span class="str">"Unassigned"</span>
+    psp_score = <span class="num">0</span>
+
+s = <span class="cls">Student</span>()                <span class="cmt"># build one object from the blueprint</span>
+<span class="fn">print</span>(s.name, s.psp_score)   <span class="cmt"># the dot reaches inside an object</span></code></pre>
+<div class="out"><div class="out-lbl">OUTPUT</div>Unknown 0</div>
+  <div class="callout c-red"><span class="callout-icon">⚠️</span><div class="callout-body"><b>The problem this leaves open</b>
+    <p>Every student built this way is <code>"Unknown"</code> with a score of 0. The blueprint stamps the same defaults on everyone. We need a way to give each object its <strong>own</strong> values at the moment it's built. That's <code>__init__</code>.</p></div></div>
+  <div class="callout c-amber"><span class="callout-icon">📈</span><div class="callout-body"><b>A class is a contract</b>
+    <p>Once <code>class Student</code> lists name, batch and psp_score, every analyst on the team knows exactly what a student record contains. That's why production pipelines define classes (or schemas) for records instead of passing loose dicts around.</p></div></div>
+</div>
+
+<div class="section" id="s3">
+  <div class="sec-header"><span class="sec-num">03</span><div><div class="sec-title"><span class="hl">__init__</span> &amp; self</div></div></div>
+  <p class="sec-quote">"__init__ runs automatically the instant an object is built. self is 'this particular object, the one being built right now'."</p>
+<pre><code><span class="kw">class</span> <span class="cls">Student</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, batch, psp_score):
+        self.name = name
+        self.batch = batch
+        self.psp_score = psp_score
+
+rahul = <span class="cls">Student</span>(<span class="str">"Rahul"</span>, <span class="str">"DS-Nov"</span>, <span class="num">85</span>)
+priya = <span class="cls">Student</span>(<span class="str">"Priya"</span>, <span class="str">"DS-Oct"</span>, <span class="num">72</span>)
+
+<span class="fn">print</span>(rahul.name, rahul.psp_score)
+<span class="fn">print</span>(priya.name, priya.psp_score)</code></pre>
+<div class="out"><div class="out-lbl">OUTPUT</div>Rahul 85
+Priya 72</div>
+  <p>When Rahul is built, <code>self</code> <em>is</em> Rahul, so <code>self.name = name</code> writes "Rahul" onto Rahul. When Priya is built, the same line runs again, but now <code>self</code> is Priya. One line of code, personalised per object.</p>
+  <p>You called <code>Student("Rahul", "DS-Nov", 85)</code> with <strong>three</strong> arguments, but <code>__init__</code> has <strong>four</strong> parameters. Python silently passes the new object in as the first one, <code>self</code>.</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 540 120" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto" font-family="sans-serif">
+      <text x="20" y="22" fill="#9b3d14" font-size="10" font-weight="700" letter-spacing="1">WHAT YOU TYPE</text>
+      <text x="20" y="44" fill="#1f1008" font-size="12" font-family="monospace">Student(</text>
+      <text x="80" y="44" fill="#15803d" font-size="12" font-family="monospace">"Rahul", "DS-Nov", 85</text>
+      <text x="232" y="44" fill="#1f1008" font-size="12" font-family="monospace">)</text>
+      <text x="20" y="84" fill="#9b3d14" font-size="10" font-weight="700" letter-spacing="1">WHAT PYTHON CALLS</text>
+      <text x="20" y="106" fill="#1f1008" font-size="12" font-family="monospace">__init__(</text>
+      <rect x="88" y="92" width="94" height="20" rx="4" fill="rgba(196,81,28,.15)" stroke="#c4511c"/>
+      <text x="135" y="106" fill="#c4511c" font-size="11" font-family="monospace" text-anchor="middle">new object</text>
+      <text x="186" y="106" fill="#15803d" font-size="12" font-family="monospace">, "Rahul", "DS-Nov", 85</text>
+      <text x="358" y="106" fill="#1f1008" font-size="12" font-family="monospace">)</text>
+      <path d="M135,90 C135,70 300,66 334,58" stroke="#c4511c" stroke-width="1.3" fill="none" stroke-dasharray="4 3"/>
+      <text x="340" y="56" fill="#c4511c" font-size="10" font-weight="700">← this is self</text>
+    </svg>
+    <figcaption>self is filled in automatically. You never pass it yourself.</figcaption>
+  </div>
+
+  <div class="demo">
+    <div class="demo-hd">Instantiation Tracer</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Fill in a student and watch what happens, step by step, when the object is built.</p>
+    <div class="btn-row">
+      <input type="text" id="tName" value="Aman" size="9">
+      <input type="text" id="tBatch" value="DS-Nov" size="8">
+      <input type="text" id="tPsp" value="91" size="4">
+      <button class="btn btn-c btn-sm" onclick="traceInit()">Build the object ▶</button>
+    </div>
+    <div class="demo-out" id="traceOut">Press the button to trace Student(name, batch, psp_score).</div>
+  </div>
+
+  <div class="callout c-green"><span class="callout-icon">🛠</span><div class="callout-body"><b>Explore it yourself: Class &amp; Objects Visualizer</b>
+    <p>Open the <a href="https://scaler-content.github.io/OOPS-class-objects-visualizer/" target="_blank" rel="noopener">Class &amp; Objects Visualizer</a>. Build <code>rahul</code> and <code>priya</code> from the Student blueprint, then step through the trace to watch <code>self.name = name</code> bind each value onto that specific object. It's the same tool from class, so you can replay it at your own pace.</p></div></div>
+  <div class="callout c-red"><span class="callout-icon">🔦</span><div class="callout-body"><b>Watch out: the two classic self bugs</b>
+    <p><strong>1. Writing <code>name = name</code> instead of <code>self.name = name</code>.</strong> That makes a throwaway local variable that vanishes when <code>__init__</code> ends, so the object stores nothing and <code>s.name</code> raises <code>AttributeError</code>.<br>
+    <strong>2. Leaving <code>self</code> out of the parameter list</strong>, as in <code>def __init__(name, batch)</code>. Python still passes the object first, so every argument shifts by one and you get <code>TypeError: __init__() takes 2 positional arguments but 3 were given</code>.</p></div></div>
+
+  <div class="callout c-purple"><span class="callout-icon">🎯</span><div class="callout-body"><b>Interview: "What is self?"</b>
+    <p>"self is a reference to the current instance. It lets a method read and write that specific object's attributes. Python passes it automatically as the first parameter of every instance method, and the name self is a convention, not a keyword."</p></div></div>
+</div>
+
+<div class="section" id="s4">
+  <div class="sec-header"><span class="sec-num">04</span><div><div class="sec-title">Instance <span class="hl">Methods</span></div></div></div>
+  <p class="sec-quote">"An instance method is a function inside a class whose first parameter is self, so it can reach the object's own data."</p>
+<pre><code><span class="kw">class</span> <span class="cls">Student</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, batch, psp_score):
+        self.name = name
+        self.batch = batch
+        self.psp_score = psp_score
+
+    <span class="kw">def</span> <span class="fn">generate_report_card</span>(self):
+        <span class="kw">return</span> <span class="str">f"Report for {self.name} (Batch {self.batch}) - PSP: {self.psp_score}"</span>
+
+    <span class="kw">def</span> <span class="fn">is_eligible_for_certificate</span>(self):
+        <span class="kw">return</span> self.psp_score &gt;= <span class="num">80</span>          <span class="cmt"># True/False, so you can count and filter on it</span>
+
+    <span class="kw">def</span> <span class="fn">update_psp_score</span>(self, new_score):   <span class="cmt"># takes an argument and changes state</span>
+        self.psp_score = new_score
+
+rahul = <span class="cls">Student</span>(<span class="str">"Rahul"</span>, <span class="str">"DS-Nov"</span>, <span class="num">85</span>)
+priya = <span class="cls">Student</span>(<span class="str">"Priya"</span>, <span class="str">"DS-Oct"</span>, <span class="num">72</span>)
+
+<span class="fn">print</span>(rahul.<span class="fn">generate_report_card</span>())
+<span class="fn">print</span>(rahul.<span class="fn">is_eligible_for_certificate</span>(), priya.<span class="fn">is_eligible_for_certificate</span>())
+
+rahul.<span class="fn">update_psp_score</span>(<span class="num">91</span>)
+<span class="fn">print</span>(rahul.psp_score)
+rahul.psp_score = <span class="str">"banana"</span>       <span class="cmt"># nothing stops this yet (OOP 2 fixes it)</span></code></pre>
+<div class="out"><div class="out-lbl">OUTPUT</div>Report for Rahul (Batch DS-Nov) - PSP: 85
+True False
+91</div>
+  <p><strong>The whole point of OOP in one line:</strong> the same method call gives different answers for different objects. <code>rahul.is_eligible_for_certificate()</code> is <code>True</code> and <code>priya.is_eligible_for_certificate()</code> is <code>False</code>. Same code, but <code>self</code> points at a different object each time. The object before the dot becomes <code>self</code>.</p>
+  <div class="callout c-green"><span class="callout-icon">💡</span><div class="callout-body"><b>Why return True/False and not a sentence?</b>
+    <p>A boolean is data you can use: <code>sum(s.is_eligible_for_certificate() for s in students)</code> counts the eligible learners in one line. A sentence like "Rahul is eligible" can't be summed or filtered. Format the message when you print, not inside the logic.</p></div></div>
+  <div class="callout c-amber"><span class="callout-icon">📈</span><div class="callout-body"><b>You've seen this in scikit-learn</b>
+    <p><code>model = LinearRegression()</code> instantiates a model object. <code>model.fit(X, y)</code> is an instance method that changes that model's own state, the same idea as <code>rahul.update_psp_score(91)</code> rewriting <code>self.psp_score</code>.</p></div></div>
+  <div class="callout c-red"><span class="callout-icon">🔦</span><div class="callout-body"><b>Watch out: forgetting the parentheses</b>
+    <p><code>rahul.generate_report_card</code> without <code>()</code> doesn't run anything. It prints <code>&lt;bound method Student.generate_report_card of &lt;__main__.Student object at 0x…&gt;&gt;</code>. The parentheses are what call it.</p></div></div>
+  <div class="callout c-blue"><span class="callout-icon">🤖</span><div class="callout-body"><b>Try it with Gemini</b>
+    <p>Paste your class into Gemini and ask: <em>"Add a method that returns a one-line summary of this student, and explain why it takes self."</em> Then check its explanation of <code>self</code> against yours. Use AI as a pair-programmer you audit, not an oracle.</p></div></div>
+</div>
+
+<div class="section" id="s5">
+  <div class="sec-header"><span class="sec-num">05</span><div><div class="sec-title">Instance vs <span class="hl">Class Variables</span></div></div></div>
+  <p class="sec-quote">"Your PSP score is in your personal locker. The institute name is on a noticeboard everyone reads."</p>
+  <table class="tbl">
+    <thead><tr><th></th><th>Instance variable</th><th>Class variable</th></tr></thead>
+    <tbody>
+      <tr><td>Belongs to</td><td>One object</td><td>The class, shared by every object</td></tr>
+      <tr><td>Defined</td><td>With <code>self.</code> inside <code>__init__</code></td><td>Directly in the class body, outside any method</td></tr>
+      <tr><td>ScalerX example</td><td><code>name</code>, <code>psp_score</code></td><td><code>institute</code>, <code>pass_cutoff</code></td></tr>
+      <tr><td>Analogy</td><td>🔐 Personal locker</td><td>📌 Shared noticeboard</td></tr>
+    </tbody>
+  </table>
+<pre><code><span class="kw">class</span> <span class="cls">Student</span>:
+    institute = <span class="str">"ScalerX"</span>        <span class="cmt"># class variable - shared by all</span>
+    pass_cutoff = <span class="num">80</span>             <span class="cmt"># class variable - shared by all</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, batch, psp_score):
+        self.name = name         <span class="cmt"># instance variables - one copy per object</span>
+        self.batch = batch
+        self.psp_score = psp_score
+
+    <span class="kw">def</span> <span class="fn">is_eligible_for_certificate</span>(self):
+        <span class="kw">return</span> self.psp_score &gt;= <span class="cls">Student</span>.pass_cutoff   <span class="cmt"># reads the shared cutoff</span>
+
+rahul = <span class="cls">Student</span>(<span class="str">"Rahul"</span>, <span class="str">"DS-Nov"</span>, <span class="num">85</span>)
+priya = <span class="cls">Student</span>(<span class="str">"Priya"</span>, <span class="str">"DS-Oct"</span>, <span class="num">72</span>)
+
+<span class="fn">print</span>(rahul.institute, priya.institute)     <span class="cmt"># same, shared</span>
+<span class="fn">print</span>(rahul.name, priya.name)               <span class="cmt"># different, own</span>
+<span class="fn">print</span>(rahul.<span class="fn">is_eligible_for_certificate</span>())
+
+<span class="cls">Student</span>.pass_cutoff = <span class="num">90</span>                    <span class="cmt"># change the noticeboard</span>
+<span class="fn">print</span>(rahul.pass_cutoff, priya.pass_cutoff)
+<span class="fn">print</span>(rahul.<span class="fn">is_eligible_for_certificate</span>())  <span class="cmt"># the bar moved; Rahul (85) drops below it</span></code></pre>
+<div class="out"><div class="out-lbl">OUTPUT</div>ScalerX ScalerX
+Rahul Priya
+True
+90 90
+False</div>
+  <p>Change the class variable once and every object sees it. That's the reason class variables exist: one shared value, not 4,000 copies.</p>
+
+  <div class="callout c-red"><span class="callout-icon">🔦</span><div class="callout-body"><b>Watch out: assigning through an object doesn't change the noticeboard</b>
+    <p><code>rahul.pass_cutoff = 70</code> creates a <em>new instance attribute</em> on Rahul that hides the class value. Rahul now reads 70 from his locker; Priya still reads the shared 80; <code>Student.pass_cutoff</code> is unchanged. To change it for everyone, assign on the class: <code>Student.pass_cutoff = 90</code>.</p></div></div>
+
+  <div class="callout c-red"><span class="callout-icon">🧨</span><div class="callout-body"><b>Watch out: the shared mutable trap (a favourite interview gotcha)</b>
+    <p>If a class variable is a list or dict and you mutate it through one object, every object sees the change, because they all point at the same list.</p></div></div>
+<pre><code><span class="kw">class</span> <span class="cls">Student</span>:
+    badges = []                  <span class="cmt"># shared list - danger</span>
+
+a = <span class="cls">Student</span>(); b = <span class="cls">Student</span>()
+a.badges.<span class="fn">append</span>(<span class="str">"Top 10"</span>)
+<span class="fn">print</span>(b.badges)                  <span class="cmt"># b never asked for this!</span></code></pre>
+<div class="out"><div class="out-lbl">OUTPUT</div>['Top 10']</div>
+  <p><strong>The fix:</strong> per-object data goes in <code>__init__</code> as <code>self.badges = []</code>, so each object gets its own list.</p>
+</div>
+
+<div class="section" id="s6">
+  <div class="sec-header"><span class="sec-num">06</span><div><div class="sec-title">Instantiation, <span class="hl">Up Close</span></div></div></div>
+  <p class="sec-quote">"The variable rahul doesn't hold the student. It holds a reference to an object sitting in memory."</p>
+  <p>When you write <code>rahul = Student("Rahul", "DS-Nov", 85)</code>, four things happen, in order:</p>
+  <ul class="steps">
+    <li><div class="step-body"><b>Build an empty object</b><p>Python creates a new, empty Student object in memory.</p></div></li>
+    <li><div class="step-body"><b>Call __init__ automatically</b><p>It passes that new object in as <code>self</code>, plus your three arguments.</p></div></li>
+    <li><div class="step-body"><b>Fill in the data</b><p><code>self.name = name</code>, <code>self.batch = batch</code>, <code>self.psp_score = psp_score</code> write the values onto the object.</p></div></li>
+    <li><div class="step-body"><b>Hand back the reference</b><p>The finished object's reference is bound to the name <code>rahul</code>.</p></div></li>
+  </ul>
+  <p>Want the slow-motion replay? The <a href="https://scaler-content.github.io/OOPS-class-objects-visualizer/" target="_blank" rel="noopener">Class &amp; Objects Visualizer</a> animates these four steps: the empty object, <code>self</code> binding each value, and the finished object in memory.</p>
+  <h3>Look inside an object</h3>
+<pre><code><span class="fn">print</span>(<span class="fn">vars</span>(rahul))     <span class="cmt"># the object's instance data, as a dict</span>
+<span class="fn">print</span>(<span class="fn">type</span>(rahul))     <span class="cmt"># which class built it</span></code></pre>
+<div class="out"><div class="out-lbl">OUTPUT</div>{'name': 'Rahul', 'batch': 'DS-Nov', 'psp_score': 85}
+&lt;class '__main__.Student'&gt;</div>
+  <div class="callout c-cyan"><span class="callout-icon">❓</span><div class="callout-body"><b>Does vars() work on everything?</b>
+    <p>No. <code>type()</code> works on anything, but <code>vars()</code> needs an object that stores its attributes in a dict, like objects from your own classes. <code>vars(5)</code> or <code>vars("hi")</code> raise <code>TypeError</code>. Use <code>dir()</code> to inspect built-ins.</p></div></div>
+
+  <h3>Mini case study: leadership moves the cutoff</h3>
+  <p>Build a roster of Student objects, measure the pass rate, then turn the objects into a DataFrame with <code>vars()</code>. One change to the class variable re-scores everyone.</p>
+<pre><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+roster = [<span class="cls">Student</span>(<span class="str">"Rahul"</span>, <span class="str">"DS-Nov"</span>, <span class="num">85</span>), <span class="cls">Student</span>(<span class="str">"Priya"</span>, <span class="str">"DS-Oct"</span>, <span class="num">72</span>),
+          <span class="cls">Student</span>(<span class="str">"Aman"</span>,  <span class="str">"DS-Nov"</span>, <span class="num">91</span>), <span class="cls">Student</span>(<span class="str">"Sara"</span>,  <span class="str">"DS-Oct"</span>, <span class="num">83</span>),
+          <span class="cls">Student</span>(<span class="str">"Kiran"</span>, <span class="str">"DS-Nov"</span>, <span class="num">78</span>)]
+
+<span class="cls">Student</span>.pass_cutoff = <span class="num">80</span>
+<span class="fn">print</span>(<span class="fn">sum</span>(s.<span class="fn">is_eligible_for_certificate</span>() <span class="kw">for</span> s <span class="kw">in</span> roster) / <span class="fn">len</span>(roster))
+
+<span class="cls">Student</span>.pass_cutoff = <span class="num">90</span>                        <span class="cmt"># "how many certificates do we lose?"</span>
+<span class="fn">print</span>(<span class="fn">sum</span>(s.<span class="fn">is_eligible_for_certificate</span>() <span class="kw">for</span> s <span class="kw">in</span> roster) / <span class="fn">len</span>(roster))
+
+df = pd.<span class="cls">DataFrame</span>([<span class="fn">vars</span>(s) <span class="kw">for</span> s <span class="kw">in</span> roster])    <span class="cmt"># objects -&gt; DataFrame</span>
+<span class="fn">print</span>(df)</code></pre>
+<div class="out"><div class="out-lbl">OUTPUT</div>0.6
+0.2
+    name   batch  psp_score
+0  Rahul  DS-Nov         85
+1  Priya  DS-Oct         72
+2   Aman  DS-Nov         91
+3   Sara  DS-Oct         83
+4  Kiran  DS-Nov         78</div>
+  <div class="demo">
+    <div class="demo-hd">Cutoff Simulator</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:6px">Drag to change <code>Student.pass_cutoff</code>. Every object re-reads the shared value.</p>
+    <input type="range" id="cut" min="60" max="100" value="80" oninput="runCutoff()">
+    <div class="demo-out" id="cutOut"></div>
+  </div>
+</div>
+
+<div class="section" id="s7">
+  <div class="sec-header"><span class="sec-num">07</span><div><div class="sec-title">Everything in Python is an <span class="hl">Object</span></div></div></div>
+  <p class="sec-quote">"You've been doing OOP since day one. Today you learned to see it, and to build your own."</p>
+<pre><code><span class="fn">print</span>(<span class="fn">type</span>(<span class="num">5</span>))
+<span class="fn">print</span>(<span class="fn">type</span>(<span class="str">"hello"</span>))
+<span class="fn">print</span>(<span class="fn">type</span>([<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]))
+<span class="fn">print</span>(<span class="fn">type</span>({<span class="str">"a"</span>: <span class="num">1</span>}))
+
+<span class="str">"hello"</span>.<span class="fn">upper</span>()        <span class="cmt"># an instance method of str</span>
+[<span class="num">3</span>, <span class="num">1</span>, <span class="num">2</span>].<span class="fn">sort</span>()       <span class="cmt"># an instance method of list</span></code></pre>
+<div class="out"><div class="out-lbl">OUTPUT</div>&lt;class 'int'&gt;
+&lt;class 'str'&gt;
+&lt;class 'list'&gt;
+&lt;class 'dict'&gt;</div>
+  <p><code>5</code> is an object built from the <code>int</code> class. <code>"hello".upper()</code> is the same mechanism as <code>rahul.generate_report_card()</code>. DataFrame, Series and ndarray are all classes too, which is why every library in the ecosystem reads the same way: objects with attributes and methods.</p>
+  <div class="demo">
+    <div class="demo-hd">Blueprint Spotter</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Pick a line you've written before. Which part is the class, which is the object, which is a method?</p>
+    <div class="btn-row">
+      <button class="btn btn-c btn-sm" onclick="spot('df')">df = pd.DataFrame(data)</button>
+      <button class="btn btn-a btn-sm" onclick="spot('csv')">df = pd.read_csv("x.csv")</button>
+      <button class="btn btn-b btn-sm" onclick="spot('sk')">model.fit(X, y)</button>
+      <button class="btn btn-g btn-sm" onclick="spot('str')">"hello".upper()</button>
+    </div>
+    <div class="demo-out" id="spotOut">Select a line.</div>
+  </div>
+  <div class="callout c-purple"><span class="callout-icon">🎯</span><div class="callout-body"><b>Interview: "Is everything in Python an object?"</b>
+    <p>"Yes. Integers, strings, lists, functions, even classes themselves are objects. Every value has a type (a class) and supports attributes and methods."</p></div></div>
+  <div class="callout c-green"><span class="callout-icon">🔜</span><div class="callout-body"><b>Next: OOP 2</b>
+    <p>ScalerX adds instructors, who also have a name and email and can log in. Copy-pasting the class is the wrong answer; inheritance is the right one. And the open promise from today, <code>rahul.psp_score = "banana"</code>, gets closed with encapsulation.</p></div></div>
+</div>
+
+<div class="section" id="quiz">
+  <div class="sec-header">
+    <span class="sec-num">08</span>
+    <div><div class="sec-title">Check Your <span class="hl">Understanding</span></div></div>
+  </div>
+  <p style="font-size:13.5px;color:var(--muted)">Click an option. You get feedback on every choice, right or wrong, so try the wrong ones too.</p>
+  <div class="q-card">
+    <div class="q-text">1. In <code>orders = list()</code>, which part is the blueprint and which is the instance?</div>
+    <div class="q-opt" onclick="pick(this,'q1','A')"><input type="radio" name="q1"> <span>A. <code>orders</code> is the blueprint, <code>list</code> is the instance</span></div>
+    <div class="q-opt" onclick="pick(this,'q1','B')"><input type="radio" name="q1"> <span>B. Both are classes</span></div>
+    <div class="q-opt" onclick="pick(this,'q1','C')"><input type="radio" name="q1"> <span>C. <code>list</code> is the blueprint (a built-in class); <code>orders</code> is an instance built from it</span></div>
+    <div class="q-opt" onclick="pick(this,'q1','D')"><input type="radio" name="q1"> <span>D. Both are objects</span></div>
+    <div class="q-fb" id="q1-fb"></div>
+  </div>
+  <div class="q-card">
+    <div class="q-text">2. Inside <code>__init__</code>, what does <code>self.psp_score = psp_score</code> do?</div>
+    <div class="q-opt" onclick="pick(this,'q2','A')"><input type="radio" name="q2"> <span>A. Creates one shared score used by every student</span></div>
+    <div class="q-opt" onclick="pick(this,'q2','B')"><input type="radio" name="q2"> <span>B. Stores the passed-in score on this particular object being built</span></div>
+    <div class="q-opt" onclick="pick(this,'q2','C')"><input type="radio" name="q2"> <span>C. Nothing, because it's the same variable on both sides</span></div>
+    <div class="q-opt" onclick="pick(this,'q2','D')"><input type="radio" name="q2"> <span>D. Returns the score to the caller</span></div>
+    <div class="q-fb" id="q2-fb"></div>
+  </div>
+  <div class="q-card">
+    <div class="q-text">3. What does the last line print?</div>
+    <pre><code><span class="kw">class</span> <span class="cls">Student</span>:
+    pass_cutoff = <span class="num">80</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name):
+        self.name = name
+
+rahul = <span class="cls">Student</span>(<span class="str">"Rahul"</span>); priya = <span class="cls">Student</span>(<span class="str">"Priya"</span>)
+<span class="cls">Student</span>.pass_cutoff = <span class="num">90</span>
+rahul.pass_cutoff = <span class="num">70</span>
+<span class="fn">print</span>(rahul.pass_cutoff, priya.pass_cutoff, <span class="cls">Student</span>.pass_cutoff)</code></pre>
+    <div class="q-opt" onclick="pick(this,'q3','A')"><input type="radio" name="q3"> <span>A. 70 70 70</span></div>
+    <div class="q-opt" onclick="pick(this,'q3','B')"><input type="radio" name="q3"> <span>B. 70 80 80</span></div>
+    <div class="q-opt" onclick="pick(this,'q3','C')"><input type="radio" name="q3"> <span>C. 90 90 90</span></div>
+    <div class="q-opt" onclick="pick(this,'q3','D')"><input type="radio" name="q3"> <span>D. 70 90 90</span></div>
+    <div class="q-fb" id="q3-fb"></div>
+  </div>
+  <div class="q-card">
+    <div class="q-text">4. A teammate's class has <code>tags = []</code> in the class body. They call <code>a.tags.append("vip")</code> on one object and are surprised another object <code>b</code> now has <code>['vip']</code>. What's the fix?</div>
+    <div class="q-opt" onclick="pick(this,'q4','A')"><input type="radio" name="q4"> <span>A. Call <code>b.tags.clear()</code> after every append</span></div>
+    <div class="q-opt" onclick="pick(this,'q4','B')"><input type="radio" name="q4"> <span>B. Move it into <code>__init__</code> as <code>self.tags = []</code> so each object gets its own list</span></div>
+    <div class="q-opt" onclick="pick(this,'q4','C')"><input type="radio" name="q4"> <span>C. Rename it to <code>Tags</code></span></div>
+    <div class="q-opt" onclick="pick(this,'q4','D')"><input type="radio" name="q4"> <span>D. Use a tuple instead of a list</span></div>
+    <div class="q-fb" id="q4-fb"></div>
+  </div>
+  <div class="q-card">
+    <div class="q-text">5. Which method design makes it easiest to compute a batch's pass rate across 4,000 Student objects?</div>
+    <div class="q-opt" onclick="pick(this,'q5','A')"><input type="radio" name="q5"> <span>A. <code>is_eligible()</code> prints "Rahul is eligible"</span></div>
+    <div class="q-opt" onclick="pick(this,'q5','B')"><input type="radio" name="q5"> <span>B. <code>is_eligible()</code> returns "eligible" or "not eligible"</span></div>
+    <div class="q-opt" onclick="pick(this,'q5','C')"><input type="radio" name="q5"> <span>C. <code>is_eligible()</code> returns <code>True</code> or <code>False</code></span></div>
+    <div class="q-opt" onclick="pick(this,'q5','D')"><input type="radio" name="q5"> <span>D. Store eligibility in a separate global list</span></div>
+    <div class="q-fb" id="q5-fb"></div>
+  </div>
+</div>
+
+<div class="section" id="toolkit">
+  <div class="sec-header">
+    <span class="sec-num">★</span>
+    <div><div class="sec-title">Running <span class="hl">Toolkit</span></div></div>
+  </div>
+  <div class="s-row"><span class="s-q">Define a class</span><span class="s-code">class Student:  ...  (Capitalised name)</span></div>
+  <div class="s-row"><span class="s-q">Constructor: runs on every build</span><span class="s-code">def __init__(self, name, batch, psp_score): self.name = name ...</span></div>
+  <div class="s-row"><span class="s-q">Build an object (instantiate)</span><span class="s-code">rahul = Student("Rahul", "DS-Nov", 85)</span></div>
+  <div class="s-row"><span class="s-q">Read an attribute</span><span class="s-code">rahul.psp_score</span></div>
+  <div class="s-row"><span class="s-q">Instance method</span><span class="s-code">def is_eligible_for_certificate(self): return self.psp_score &gt;= Student.pass_cutoff</span></div>
+  <div class="s-row"><span class="s-q">Call a method (don't forget the ())</span><span class="s-code">rahul.generate_report_card()</span></div>
+  <div class="s-row"><span class="s-q">Class variable (shared)</span><span class="s-code">pass_cutoff = 80  (in the class body)  →  Student.pass_cutoff = 90</span></div>
+  <div class="s-row"><span class="s-q">Per-object list (avoid the shared trap)</span><span class="s-code">self.badges = []  inside __init__</span></div>
+  <div class="s-row"><span class="s-q">See an object's data</span><span class="s-code">vars(rahul)  →  dict of instance attributes</span></div>
+  <div class="s-row"><span class="s-q">Which class built it</span><span class="s-code">type(rahul)</span></div>
+  <div class="s-row"><span class="s-q">Objects → DataFrame</span><span class="s-code">pd.DataFrame([vars(s) for s in roster])</span></div>
+  <div class="s-row"><span class="s-q">Pass rate across objects</span><span class="s-code">sum(s.is_eligible_for_certificate() for s in roster) / len(roster)</span></div>
+</div>
+
+<script>
+
+window.addEventListener('scroll', () => {
+  const p = document.getElementById('progressBar');
+  const h = document.documentElement;
+  p.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+});
+function show(outId, text) { document.getElementById(outId).textContent = text; }
+function pick(el, qid, choice) {
+  const siblings = el.parentNode.querySelectorAll('.q-opt');
+  siblings.forEach(s => { s.classList.remove('correct','wrong'); s.querySelector('input').checked = false; });
+  el.querySelector('input').checked = true;
+  const isCorrect = choice === answers[qid];
+  el.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = document.getElementById(qid + '-fb');
+  fb.textContent = feedback[qid][choice];
+  fb.className = 'q-fb show ' + (isCorrect ? 'ok' : 'err');
+}
+
+
+function traceInit() {
+  const n = document.getElementById('tName').value || 'Aman';
+  const b = document.getElementById('tBatch').value || 'DS-Nov';
+  const p = document.getElementById('tPsp').value || '91';
+  const v = n.toLowerCase().replace(/\W/g,'_');
+  show('traceOut',
+`${v} = Student("${n}", "${b}", ${p})
+
+Step 1  Python builds an empty Student object   -> {}
+Step 2  Calls __init__(self=<new object>, name="${n}", batch="${b}", psp_score=${p})
+Step 3  self.name = name            -> {'name': '${n}'}
+        self.batch = batch          -> {'name': '${n}', 'batch': '${b}'}
+        self.psp_score = psp_score  -> {'name': '${n}', 'batch': '${b}', 'psp_score': ${p}}
+Step 4  The reference is bound to the name ${v}
+
+vars(${v}) -> {'name': '${n}', 'batch': '${b}', 'psp_score': ${p}}
+${v}.is_eligible_for_certificate() -> ${Number(p) >= 80 ? 'True' : 'False'}   (cutoff 80)`);
+}
+const roster = [['Rahul','DS-Nov',85],['Priya','DS-Oct',72],['Aman','DS-Nov',91],['Sara','DS-Oct',83],['Kiran','DS-Nov',78]];
+function runCutoff() {
+  const c = Number(document.getElementById('cut').value);
+  let lines = [`Student.pass_cutoff = ${c}\n`];
+  let k = 0;
+  roster.forEach(([n,b,p]) => { const ok = p >= c; if (ok) k++; lines.push(`${n.padEnd(6)} ${b}  psp ${p}  ->  ${ok ? 'True ✅' : 'False'}`); });
+  lines.push(`\nPass rate: ${k}/${roster.length} = ${(k/roster.length).toFixed(1)}`);
+  show('cutOut', lines.join('\n'));
+}
+runCutoff();
+const spots = {
+  df: 'pd.DataFrame is the CLASS.\ndf is the OBJECT (an instance) you just built.\nThis line is instantiation, same as Student("Rahul", ...).',
+  csv: 'pd.read_csv is a FUNCTION, not a class.\nIt builds a DataFrame object for you and hands it back.\ndf is still an instance of the DataFrame class.',
+  sk: 'model is an OBJECT built earlier with LinearRegression().\n.fit(X, y) is an INSTANCE METHOD.\nIt changes the model\'s own state, like rahul.update_psp_score(91).',
+  str: '"hello" is an OBJECT of class str.\n.upper() is an INSTANCE METHOD of str.\nSame mechanics as rahul.generate_report_card().'
+};
+function spot(k) { show('spotOut', spots[k]); }
+
+const answers = {"q1": "C", "q2": "B", "q3": "D", "q4": "B", "q5": "C"};
+const feedback = {"q1": {"A": "✗ It's the other way round. list is the built-in class; orders is what you built from it.", "B": "✗ Only list is a class. orders is a concrete object with its own contents.", "C": "✅ Correct. One class, many objects. This is the ScalerX Student relationship in something you use every day.", "D": "✗ Strictly, classes are objects too in Python, but the question is about roles: list is the blueprint here."}, "q2": {"A": "✗ Shared values are class variables, defined in the class body. self.… writes onto one object.", "B": "✅ Correct. The right side is the argument; self.psp_score is an attribute on the specific object self points to.", "C": "✗ Same name, two different things: a local parameter and an attribute on the instance.", "D": "✗ __init__ doesn't return the score. It sets up the object."}, "q3": {"A": "✗ Assigning on rahul doesn't touch the class or Priya.", "B": "✗ The class value was changed to 90 before Rahul got his own attribute.", "C": "✗ rahul.pass_cutoff = 70 creates an instance attribute that hides the class value for Rahul only.", "D": "✅ Correct. Rahul reads his own locker (70). Priya and the class read the noticeboard, which was moved to 90."}, "q4": {"A": "✗ That treats the symptom and wipes everyone's tags, because it's still one shared list.", "B": "✅ Correct. Per-object data belongs on self. Each object now gets a fresh list.", "C": "✗ Names don't matter. It's still one list shared through the class.", "D": "✗ A tuple can't be appended to at all, so the feature breaks."}, "q5": {"A": "✗ Printing returns None. There's nothing to count.", "B": "✗ Strings can't be summed, and every non-empty string is truthy, so filtering on it is wrong too.", "C": "✅ Correct. Booleans count as 1/0, so sum(s.is_eligible() for s in students) / len(students) is the pass rate.", "D": "✗ That splits data from the object it describes, which is exactly what OOP avoids."}};
+
+</script>
+</body>
+</html>
